@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>100 Outfits Challenge</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #faf9f6;
+      font-family: 'DM Mono', monospace;
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    .header {
+      background: #222;
+      color: #fff8f0;
+      padding: 28px 40px 24px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .header-title { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 900; letter-spacing: -1px; line-height: 1; }
+    .header-sub { font-size: 11px; letter-spacing: 3px; margin-top: 6px; opacity: 0.6; text-transform: uppercase; }
+    .header-count { text-align: right; }
+    .header-num { font-family: 'Playfair Display', serif; font-size: 48px; font-weight: 900; line-height: 1; color: #f5c842; }
+    .header-denom { font-size: 20px; color: #fff8f0; opacity: 0.5; }
+    .progress-bar-wrap { width: 160px; height: 4px; background: #444; margin-top: 8px; }
+    .progress-bar-fill { height: 100%; background: #f5c842; transition: width 0.5s; }
+
+    /* NAV */
+    nav { display: flex; border-bottom: 2px solid #222; background: white; }
+    nav button {
+      padding: 14px 24px;
+      background: transparent;
+      color: #222;
+      border: none;
+      border-right: 2px solid #222;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+    nav button.active { background: #222; color: #fff8f0; }
+
+    /* MAIN */
+    .main { max-width: 760px; margin: 0 auto; padding: 32px 24px; }
+
+    /* SECTION TITLE */
+    .section-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; margin-bottom: 24px; }
+
+    /* FORM */
+    .form-group { display: flex; flex-direction: column; gap: 16px; }
+    label.field-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; display: block; margin-bottom: 8px; opacity: 0.6; }
+    input[type="text"], input[type="number"], input[type="password"], textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #222;
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      background: white;
+      outline: none;
+    }
+    input[type="number"] { width: 100px; }
+    textarea { resize: vertical; }
+    .btn-primary {
+      padding: 16px;
+      background: #222;
+      color: #fff8f0;
+      border: none;
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 2px;
+      cursor: pointer;
+      text-transform: uppercase;
+      width: 100%;
+      margin-top: 8px;
+    }
+    .btn-primary:disabled { background: #ccc; cursor: default; }
+    .btn-secondary {
+      padding: 11px 16px;
+      background: none;
+      border: 1px solid #ccc;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* TAGS */
+    .tag-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .tag-btn {
+      padding: 4px 10px;
+      font-size: 11px;
+      border: 1px solid #ccc;
+      font-family: 'DM Mono', monospace;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+    .tag-btn.selected { background: #222 !important; color: #fff; }
+    .tag-add-row { display: flex; gap: 8px; }
+    .tag-add-row input { width: 160px; padding: 7px 10px; border: 1px solid #ddd; font-family: 'DM Mono', monospace; font-size: 11px; outline: none; }
+    .tag-add-btn { padding: 7px 12px; background: #f5f5f5; border: 1px solid #ddd; font-family: 'DM Mono', monospace; font-size: 11px; cursor: pointer; }
+
+    /* OUTFIT CARD */
+    .outfit-card {
+      background: white;
+      border: 2px solid #222;
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: 48px 1fr auto;
+      gap: 16px;
+      align-items: start;
+    }
+    .outfit-card.editing { border-color: #f5c842; }
+    .card-num { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 900; line-height: 1; text-align: center; }
+    .card-emoji { font-size: 20px; margin-top: 4px; text-align: center; }
+    .card-outfit { font-size: 13px; line-height: 1.6; font-weight: 500; }
+    .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+    .card-tag { padding: 2px 8px; font-size: 10px; font-family: 'DM Mono', monospace; border: 1px solid #e5e5e5; }
+    .card-meta { font-size: 11px; opacity: 0.6; margin-top: 6px; }
+    .card-date { font-size: 10px; opacity: 0.4; margin-top: 6px; letter-spacing: 1px; }
+    .card-actions { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+    .btn-edit { background: none; border: 1px solid #ddd; cursor: pointer; font-size: 11px; padding: 4px 8px; font-family: 'DM Mono', monospace; color: #555; }
+    .btn-delete { background: none; border: none; cursor: pointer; opacity: 0.3; font-size: 16px; padding: 4px; }
+
+    /* EDIT FORM inline */
+    .edit-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .edit-title { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; }
+    .edit-fields { display: flex; flex-direction: column; gap: 10px; }
+    .edit-fields input { padding: 10px 12px; border: 1px solid #ddd; font-family: 'DM Mono', monospace; font-size: 12px; background: #fafafa; outline: none; width: 100%; }
+    .edit-actions { display: flex; gap: 10px; margin-top: 4px; }
+    .btn-save-edit { flex: 1; padding: 11px; background: #222; color: #fff8f0; border: none; font-family: 'DM Mono', monospace; font-size: 12px; cursor: pointer; letter-spacing: 1px; }
+
+    /* STATS */
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 28px; }
+    .stat-box { background: #222; color: #fff8f0; padding: 20px 16px; text-align: center; }
+    .stat-num { font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 900; color: #f5c842; }
+    .stat-label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.6; margin-top: 4px; }
+    .item-row { display: flex; align-items: center; gap: 12px; background: white; border: 1px solid #e5e5e5; padding: 10px 14px; }
+    .item-count { min-width: 28px; text-align: center; font-family: 'Playfair Display', serif; font-weight: 900; font-size: 18px; }
+    .item-bar-wrap { flex: 1; height: 4px; background: #f0ede8; }
+    .item-bar-fill { height: 100%; background: #f5c842; }
+    .item-name { font-size: 12px; text-transform: capitalize; min-width: 120px; text-align: right; }
+
+    /* ASK AI */
+    .ask-ai { background: #fff8f0; border: 2px solid #222; padding: 24px; margin-top: 32px; }
+    .ask-ai-title { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+    .ask-row { display: flex; gap: 10px; margin-bottom: 16px; }
+    .ask-input { flex: 1; padding: 12px 14px; border: 2px solid #222; font-family: 'DM Mono', monospace; font-size: 13px; background: white; outline: none; }
+    .ask-btn { padding: 12px 20px; background: #222; color: #fff8f0; border: none; font-family: 'DM Mono', monospace; font-size: 13px; cursor: pointer; letter-spacing: 0.5px; white-space: nowrap; }
+    .ask-btn:disabled { background: #999; cursor: default; }
+    .ask-answer { background: white; border: 1px solid #ddd; padding: 16px; font-size: 13px; line-height: 1.7; white-space: pre-wrap; }
+
+    /* API KEY */
+    .api-key-row { display: flex; gap: 10px; margin-bottom: 16px; align-items: center; flex-wrap: wrap; }
+    .api-key-note { font-size: 11px; opacity: 0.6; margin-bottom: 12px; line-height: 1.6; }
+    .api-key-input { flex: 1; min-width: 200px; padding: 10px 12px; border: 1px solid #ccc; font-family: 'DM Mono', monospace; font-size: 12px; outline: none; }
+    .api-key-btn { padding: 10px 16px; background: #222; color: white; border: none; font-family: 'DM Mono', monospace; font-size: 11px; cursor: pointer; }
+    .api-key-saved { font-size: 11px; color: #16a34a; margin-top: 4px; }
+
+    /* FILTER TAGS */
+    .filter-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+
+    /* EMPTY */
+    .empty { text-align: center; padding: 60px 20px; opacity: 0.4; font-size: 13px; }
+
+    /* HISTORY HEADER */
+    .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+    .search-input { padding: 10px 14px; border: 2px solid #222; font-family: 'DM Mono', monospace; font-size: 12px; background: white; outline: none; width: 200px; }
+
+    .cards-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .saved-flash { color: #16a34a; font-size: 12px; margin-top: 8px; text-align: center; }
+
+    @media (max-width: 500px) {
+      .header { padding: 20px; }
+      .header-num { font-size: 36px; }
+      .main { padding: 20px 16px; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+const STORAGE_KEY = "outfit_challenge_log";
+const API_KEY_STORAGE = "outfit_anthropic_key";
+
+const SUGGESTED_TAGS = ["#work","#casual","#daytime","#evening","#weekend","#date","#comfy","#bold","#minimal","#travel"];
+const TAG_COLORS = {
+  "#work":"#dbeafe","#casual":"#dcfce7","#daytime":"#fef9c3","#evening":"#ede9fe",
+  "#weekend":"#ffedd5","#date":"#fce7f3","#comfy":"#d1fae5","#bold":"#fee2e2",
+  "#minimal":"#f1f5f9","#travel":"#cffafe"
+};
+function tagColor(tag) { return TAG_COLORS[tag.toLowerCase()] || "#f3f4f6"; }
+
+function getMoodEmoji(mood) {
+  if (!mood) return "😶";
+  const m = mood.toLowerCase();
+  if (m.includes("great")||m.includes("love")||m.includes("amazing")||m.includes("confident")) return "🔥";
+  if (m.includes("good")||m.includes("happy")||m.includes("nice")) return "😊";
+  if (m.includes("ok")||m.includes("fine")||m.includes("alright")||m.includes("meh")) return "😐";
+  if (m.includes("bad")||m.includes("uncomfortable")||m.includes("off")) return "😕";
+  return "✨";
+}
+
+function parseItems(text) {
+  return text.split(/[,;&\n]+/).map(s=>s.trim()).filter(Boolean);
+}
+
+// ── State ──────────────────────────────────────────────────────────────────
+let outfits = [];
+let view = "log";
+let editingId = null;
+let search = "";
+let activeTag = null;
+let savedFlash = false;
+let apiKey = "";
+let apiKeySaved = false;
+let askQuery = "";
+let askAnswer = "";
+let askLoading = false;
+let customTagInput = "";
+let editCustomTagInput = "";
+let formData = { number: 1, outfit: "", feeling: "", changes: "", tags: [] };
+let editDraft = {};
+
+function loadData() {
+  try { outfits = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { outfits = []; }
+  try { apiKey = localStorage.getItem(API_KEY_STORAGE) || ""; } catch {}
+  formData.number = outfits.length + 1;
+}
+
+function saveData() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(outfits)); } catch {}
+}
+
+// ── Actions ────────────────────────────────────────────────────────────────
+function submitOutfit() {
+  if (!formData.outfit.trim()) return;
+  const entry = {
+    id: Date.now(),
+    number: parseInt(formData.number) || outfits.length + 1,
+    date: new Date().toLocaleDateString("en-US", {month:"short",day:"numeric",year:"numeric"}),
+    outfit: formData.outfit,
+    items: parseItems(formData.outfit),
+    feeling: formData.feeling,
+    changes: formData.changes,
+    tags: [...formData.tags],
+  };
+  outfits.push(entry);
+  saveData();
+  formData = { number: entry.number + 1, outfit: "", feeling: "", changes: "", tags: [] };
+  customTagInput = "";
+  savedFlash = true;
+  setTimeout(() => { savedFlash = false; render(); }, 2000);
+  render();
+}
+
+function deleteOutfit(id) {
+  outfits = outfits.filter(o => o.id !== id);
+  saveData();
+  render();
+}
+
+function startEdit(id) {
+  const o = outfits.find(o => o.id === id);
+  editingId = id;
+  editDraft = { outfit: o.outfit, feeling: o.feeling||"", changes: o.changes||"", tags: [...(o.tags||[])] };
+  editCustomTagInput = "";
+  render();
+}
+
+function saveEdit() {
+  outfits = outfits.map(o => o.id === editingId
+    ? { ...o, ...editDraft, items: parseItems(editDraft.outfit) }
+    : o
+  );
+  editingId = null;
+  saveData();
+  render();
+}
+
+async function askAI() {
+  if (!askQuery.trim() || askLoading) return;
+  if (!apiKey) { askAnswer = "Please enter your Anthropic API key above first."; render(); return; }
+  askLoading = true; askAnswer = ""; render();
+  const data = outfits.map(o => ({ number: o.number, date: o.date, outfit: o.outfit, items: o.items, feeling: o.feeling, changes: o.changes, tags: o.tags }));
+  const prompt = `You are a helpful assistant analyzing someone's 100 outfits challenge data.\n\nHere is their outfit log (${outfits.length} outfits so far):\n${JSON.stringify(data, null, 2)}\n\nAnswer this question concisely and helpfully: ${askQuery}\n\nIf they ask about specific items, count mentions across both the "outfit" description and "items" array. Be friendly and specific with numbers.`;
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+      body: JSON.stringify({ model: "claude-sonnet-4-20250514", max_tokens: 1000, messages: [{ role: "user", content: prompt }] })
+    });
+    const json = await res.json();
+    askAnswer = json.content?.map(c => c.text||"").join("") || json.error?.message || "No response.";
+  } catch(e) { askAnswer = "Error reaching API. Check your key and try again."; }
+  askLoading = false; render();
+}
+
+// ── Tag helpers ────────────────────────────────────────────────────────────
+function toggleFormTag(tag) {
+  formData.tags = formData.tags.includes(tag) ? formData.tags.filter(t=>t!==tag) : [...formData.tags, tag];
+  render();
+}
+
+function addFormCustomTag() {
+  let t = customTagInput.trim();
+  if (!t) return;
+  if (!t.startsWith("#")) t = "#" + t;
+  if (!formData.tags.includes(t)) formData.tags.push(t);
+  customTagInput = "";
+  render();
+}
+
+function toggleEditTag(tag) {
+  editDraft.tags = editDraft.tags.includes(tag) ? editDraft.tags.filter(t=>t!==tag) : [...editDraft.tags, tag];
+  render();
+}
+
+function addEditCustomTag() {
+  let t = editCustomTagInput.trim();
+  if (!t) return;
+  if (!t.startsWith("#")) t = "#" + t;
+  if (!editDraft.tags.includes(t)) editDraft.tags.push(t);
+  editCustomTagInput = "";
+  render();
+}
+
+// ── Render ─────────────────────────────────────────────────────────────────
+function render() {
+  const progress = Math.min((outfits.length / 100) * 100, 100);
+  const allTags = [...new Set(outfits.flatMap(o => o.tags||[]))].sort();
+  const filtered = outfits
+    .filter(o => !search || o.outfit.toLowerCase().includes(search.toLowerCase()) || (o.feeling||"").toLowerCase().includes(search.toLowerCase()) || (o.tags||[]).some(t=>t.toLowerCase().includes(search.toLowerCase())))
+    .filter(o => !activeTag || (o.tags||[]).includes(activeTag));
+  const itemFreq = {};
+  outfits.forEach(o => (o.items||[]).forEach(item => { const k = item.toLowerCase(); itemFreq[k] = (itemFreq[k]||0)+1; }));
+  const sortedItems = Object.entries(itemFreq).sort((a,b)=>b[1]-a[1]);
+
+  // Tag picker HTML
+  function tagPickerHTML(selected, toggleFn, customVal, addFn, inputId) {
+    const all = [...new Set([...SUGGESTED_TAGS, ...selected.filter(t=>!SUGGESTED_TAGS.includes(t))])];
+    return `
+      <div class="tag-grid">
+        ${all.map(tag => `<button class="tag-btn ${selected.includes(tag)?'selected':''}" style="background:${selected.includes(tag)?'#222':tagColor(tag)}" onclick="${toggleFn}('${tag}')">${tag}</button>`).join("")}
+      </div>
+      <div class="tag-add-row">
+        <input id="${inputId}" value="${customVal}" placeholder="add custom tag..." onkeydown="if(event.key==='Enter')${addFn}()" oninput="${inputId==='customTagInput'?'customTagInput':'editCustomTagInput'}=this.value" />
+        <button class="tag-add-btn" onclick="${addFn}()">+ add</button>
+      </div>`;
+  }
+
+  // Outfit card HTML
+  function cardHTML(o) {
+    if (editingId === o.id) {
+      const all = [...new Set([...SUGGESTED_TAGS, ...(editDraft.tags||[]).filter(t=>!SUGGESTED_TAGS.includes(t))])];
+      return `
+        <div class="outfit-card editing" style="grid-template-columns:1fr">
+          <div class="edit-header">
+            <div class="edit-title">Editing #${o.number}</div>
+            <button class="btn-delete" style="opacity:0.5;font-size:20px" onclick="editingId=null;render()">×</button>
+          </div>
+          <div class="edit-fields">
+            <div><label class="field-label" style="font-size:10px">What are you wearing?</label><input value="${escHtml(editDraft.outfit)}" oninput="editDraft.outfit=this.value" /></div>
+            <div><label class="field-label" style="font-size:10px">How do you feel?</label><input value="${escHtml(editDraft.feeling)}" oninput="editDraft.feeling=this.value" /></div>
+            <div><label class="field-label" style="font-size:10px">What would you change?</label><input value="${escHtml(editDraft.changes)}" oninput="editDraft.changes=this.value" /></div>
+            <div>
+              <label class="field-label" style="font-size:10px">Tags</label>
+              <div class="tag-grid">${all.map(tag=>`<button class="tag-btn ${editDraft.tags.includes(tag)?'selected':''}" style="background:${editDraft.tags.includes(tag)?'#222':tagColor(tag)}" onclick="toggleEditTag('${tag}')">${tag}</button>`).join("")}</div>
+              <div class="tag-add-row">
+                <input id="editCustomTagInput" value="${editCustomTagInput}" placeholder="add custom tag..." onkeydown="if(event.key==='Enter')addEditCustomTag()" oninput="editCustomTagInput=this.value" />
+                <button class="tag-add-btn" onclick="addEditCustomTag()">+ add</button>
+              </div>
+            </div>
+            <div class="edit-actions">
+              <button class="btn-save-edit" onclick="saveEdit()">SAVE CHANGES</button>
+              <button class="btn-secondary" onclick="editingId=null;render()">Cancel</button>
+            </div>
+          </div>
+        </div>`;
+    }
+    return `
+      <div class="outfit-card">
+        <div>
+          <div class="card-num">#${o.number}</div>
+          <div class="card-emoji">${getMoodEmoji(o.feeling)}</div>
+        </div>
+        <div>
+          <div class="card-outfit">${escHtml(o.outfit)}</div>
+          ${(o.tags||[]).length > 0 ? `<div class="card-tags">${o.tags.map(t=>`<span class="card-tag" style="background:${tagColor(t)}">${t}</span>`).join("")}</div>` : ""}
+          ${o.feeling ? `<div class="card-meta">Felt: ${escHtml(o.feeling)}</div>` : ""}
+          ${o.changes ? `<div class="card-meta">Would change: ${escHtml(o.changes)}</div>` : ""}
+          <div class="card-date">${o.date}</div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-edit" onclick="startEdit(${o.id})">edit</button>
+          <button class="btn-delete" onclick="deleteOutfit(${o.id})">×</button>
+        </div>
+      </div>`;
+  }
+
+  // Ask AI section
+  const askSection = `
+    <div class="ask-ai">
+      <div class="ask-ai-title">✦ Ask About Your Wardrobe</div>
+      <div class="api-key-note">To use this feature outside Claude, enter your <a href="https://console.anthropic.com/account/keys" target="_blank" style="color:#222">Anthropic API key</a>. It's saved only in this browser.</div>
+      <div class="api-key-row">
+        <input class="api-key-input" type="password" placeholder="sk-ant-..." value="${apiKey}" oninput="apiKey=this.value" />
+        <button class="api-key-btn" onclick="localStorage.setItem('${API_KEY_STORAGE}',apiKey);apiKeySaved=true;render()">Save Key</button>
+      </div>
+      ${apiKeySaved ? `<div class="api-key-saved">✓ Key saved</div>` : ""}
+      <div class="ask-row" style="margin-top:16px">
+        <input class="ask-input" value="${escHtml(askQuery)}" placeholder='e.g. "how many times did I wear my Gap jeans?"' oninput="askQuery=this.value" onkeydown="if(event.key==='Enter')askAI()" />
+        <button class="ask-btn" onclick="askAI()" ${askLoading||outfits.length===0?'disabled':''}>${askLoading?"thinking…":"ASK →"}</button>
+      </div>
+      ${askAnswer ? `<div class="ask-answer">${escHtml(askAnswer)}</div>` : ""}
+      ${outfits.length===0 ? `<div style="font-size:12px;opacity:0.5">Log some outfits first!</div>` : ""}
+    </div>`;
+
+  let content = "";
+
+  if (view === "log") {
+    const allFormTags = [...new Set([...SUGGESTED_TAGS, ...formData.tags.filter(t=>!SUGGESTED_TAGS.includes(t))])];
+    content = `
+      <div class="section-title">Outfit #${formData.number}</div>
+      <div class="form-group">
+        <div>
+          <label class="field-label">Outfit #</label>
+          <input type="number" value="${formData.number}" oninput="formData.number=this.value" style="width:100px" />
+        </div>
+        <div>
+          <label class="field-label">What are you wearing? <span style="opacity:0.5">(separate with commas)</span></label>
+          <textarea rows="3" placeholder="e.g. Gap jeans, white linen shirt, loafers, gold hoops" oninput="formData.outfit=this.value">${escHtml(formData.outfit)}</textarea>
+        </div>
+        <div>
+          <label class="field-label">How do you feel?</label>
+          <input type="text" value="${escHtml(formData.feeling)}" placeholder="confident, comfortable, a bit off..." oninput="formData.feeling=this.value" />
+        </div>
+        <div>
+          <label class="field-label">What would you change?</label>
+          <input type="text" value="${escHtml(formData.changes)}" placeholder="swap shoes, different bag..." oninput="formData.changes=this.value" />
+        </div>
+        <div>
+          <label class="field-label">Tags</label>
+          <div class="tag-grid">
+            ${allFormTags.map(tag=>`<button class="tag-btn ${formData.tags.includes(tag)?'selected':''}" style="background:${formData.tags.includes(tag)?'#222':tagColor(tag)}" onclick="toggleFormTag('${tag}')">${tag}</button>`).join("")}
+          </div>
+          <div class="tag-add-row">
+            <input id="customTagInput" value="${customTagInput}" placeholder="add custom tag..." onkeydown="if(event.key==='Enter')addFormCustomTag()" oninput="customTagInput=this.value" />
+            <button class="tag-add-btn" onclick="addFormCustomTag()">+ add</button>
+          </div>
+        </div>
+        <button class="btn-primary" onclick="submitOutfit()" ${formData.outfit.trim()?'':'disabled'}>
+          ${savedFlash ? "✓ Saved!" : "Save Outfit →"}
+        </button>
+        ${savedFlash ? `<div class="saved-flash">Outfit logged!</div>` : ""}
+      </div>
+      ${askSection}`;
+  }
+
+  else if (view === "history") {
+    content = `
+      <div class="history-header">
+        <div class="section-title" style="margin-bottom:0">All ${outfits.length} Outfits</div>
+        <input class="search-input" value="${escHtml(search)}" placeholder="search outfits..." oninput="search=this.value;render()" />
+      </div>
+      ${allTags.length > 0 ? `<div class="filter-tags">${allTags.map(tag=>`<button class="tag-btn ${activeTag===tag?'selected':''}" style="background:${activeTag===tag?'#222':tagColor(tag)}" onclick="activeTag=activeTag==='${tag}'?null:'${tag}';render()">${tag}</button>`).join("")}</div>` : ""}
+      ${filtered.length === 0
+        ? `<div class="empty">${outfits.length===0?"No outfits logged yet. Start with outfit #1!":"No matches found."}</div>`
+        : `<div class="cards-list">${[...filtered].reverse().map(cardHTML).join("")}</div>`
+      }
+      ${askSection}`;
+  }
+
+  else if (view === "stats") {
+    content = `
+      <div class="section-title">Your Wardrobe Stats</div>
+      ${outfits.length === 0
+        ? `<div class="empty">Log some outfits to see stats!</div>`
+        : `<div class="stats-grid">
+            ${[["Outfits Logged",outfits.length],["Remaining",100-outfits.length],["Unique Items",sortedItems.length]].map(([l,v])=>`
+              <div class="stat-box"><div class="stat-num">${v}</div><div class="stat-label">${l}</div></div>`).join("")}
+           </div>
+           <div class="section-title" style="font-size:16px;margin-bottom:14px">Most Worn Items</div>
+           <div style="display:flex;flex-direction:column;gap:8px">
+             ${sortedItems.slice(0,15).map(([item,count])=>`
+               <div class="item-row">
+                 <div class="item-count">${count}</div>
+                 <div class="item-bar-wrap"><div class="item-bar-fill" style="width:${(count/sortedItems[0][1])*100}%"></div></div>
+                 <div class="item-name">${escHtml(item)}</div>
+               </div>`).join("")}
+           </div>`
+      }
+      ${askSection}`;
+  }
+
+  document.getElementById("app").innerHTML = `
+    <div class="header">
+      <div>
+        <div class="header-title">100 Outfits</div>
+        <div class="header-sub">personal challenge tracker</div>
+      </div>
+      <div class="header-count">
+        <div><span class="header-num">${outfits.length}</span><span class="header-denom">/100</span></div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${progress}%"></div></div>
+      </div>
+    </div>
+    <nav>
+      <button class="${view==='log'?'active':''}" onclick="view='log';render()">✦ Log Outfit</button>
+      <button class="${view==='history'?'active':''}" onclick="view='history';render()">◎ History</button>
+      <button class="${view==='stats'?'active':''}" onclick="view='stats';render()">≋ Stats</button>
+    </nav>
+    <div class="main">${content}</div>
+  `;
+}
+
+function escHtml(str) {
+  if (!str) return "";
+  return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+loadData();
+render();
+</script>
+</body>
+</html>
